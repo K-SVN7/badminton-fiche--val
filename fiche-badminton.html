@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiche Compte Rendu — Badminton EPS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root {
+    --bg: #f5f2ec;
+    --surface: #ffffff;
+    --border: #d9d3c7;
+    --accent: #2a6b4a;
+    --accent-light: #e8f2ec;
+    --text: #1a1a1a;
+    --text-muted: #6b6558;
+    --shuttle: #e8a020;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px 12px 60px;
+  }
+
+  .page {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .logo-badge {
+    width: 46px; height: 46px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-badge svg { width: 26px; height: 26px; }
+
+  .header-text h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.25rem, 5vw, 1.75rem);
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .header-text p {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 14px;
+    margin-bottom: 14px;
+  }
+
+  @media (min-width: 560px) {
+    .card { padding: 24px 24px 20px; }
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid var(--border);
+  }
+
+  .card-icon {
+    width: 30px; height: 30px;
+    background: var(--accent-light);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    color: var(--accent);
+  }
+
+  /* ── Identity grid ── */
+  .identity-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 420px) {
+    .identity-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── Form elements ── */
+  label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 5px;
+  }
+
+  input[type="text"],
+  textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 11px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: #fafaf8;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    outline: none;
+    resize: vertical;
+    -webkit-appearance: none;
+  }
+
+  input[type="text"]:focus,
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(42, 107, 74, 0.12);
+    background: #fff;
+  }
+
+  textarea { min-height: 70px; }
+
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+
+  /* ── Niveau ── */
+  .niveau-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+
+  .niveau-btn {
+    padding: 8px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    background: #fafaf8;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .niveau-btn:hover, .niveau-btn:focus { border-color: var(--accent); color: var(--accent); outline: none; }
+
+  .niveau-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ── Critères ── */
+  .critere-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .critere-row {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 11px;
+  }
+
+  .critere-label {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 0.88rem;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+  }
+
+  .critere-label::placeholder { color: #bfb9ae; }
+
+  .critere-note {
+    width: 72px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 6px;
+    font-size: 0.82rem;
+    text-align: center;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    -webkit-appearance: none;
+  }
+
+  .critere-note:focus { border-color: var(--accent); }
+
+  .btn-add-critere {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 8px 14px;
+    background: var(--accent-light);
+    border: 1.5px dashed var(--accent);
+    border-radius: 8px;
+    color: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .btn-add-critere:hover { background: #d4e9dc; }
+
+  .btn-remove {
+    background: none;
+    border: none;
+    color: #c8c2b8;
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 5px 6px;
+    border-radius: 4px;
+    transition: color 0.15s;
+    line-height: 1;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-remove:hover { color: #c0392b; }
+
+  /* ── Tactique ── */
+  .tactique-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 320px) {
+    .tactique-grid { grid-template-columns: 1fr; }
+  }
+
+  .tactique-card {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 8px;
+    text-align: center;
+    cursor: pointer;
+    background: #fafaf8;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  .tactique-card:hover { border-color: var(--accent); }
+  .tactique-card:active { transform: scale(0.96); }
+
+  .tactique-card.active {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .tactique-card .t-icon { font-size: 1.4rem; margin-bottom: 5px; }
+
+  .tactique-card .t-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .tactique-card.active .t-label { color: var(--accent); }
+
+  /* ── Notation ── */
+  .notation-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .notation-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--shuttle);
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 9px 12px;
+    min-width: 58px;
+    justify-content: center;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* ── Footer ── */
+  .footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  .btn-pdf {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-pdf:hover { background: #1e5237; }
+  .btn-pdf:active { transform: scale(0.97); }
+  .btn-pdf:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+  .btn-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-reset:hover { border-color: #c0392b; color: #c0392b; }
+
+  .section-label {
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 9px;
+    opacity: 0.65;
+  }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: #1a1a1a;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 9999;
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="page" id="fiche-content">
+
+  <header>
+    <div class="logo-badge">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="28" cy="22" rx="16" ry="20" fill="none" stroke="#fff" stroke-width="4"/>
+        <line x1="28" y1="42" x2="36" y2="58" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <line x1="12" y1="22" x2="44" y2="22" stroke="#fff" stroke-width="2.5"/>
+        <line x1="28" y1="4" x2="28" y2="42" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="52" cy="10" r="4" fill="#e8a020"/>
+        <line x1="52" y1="14" x2="50" y2="20" stroke="#e8a020" stroke-width="1.5"/>
+        <line x1="52" y1="14" x2="52" y2="21" stroke="#e8a020" stroke-width="1.5"/>
+        <line x1="52" y1="14" x2="54" y2="20" stroke="#e8a020" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>Fiche Compte Rendu</h1>
+      <p>EPS · Badminton · Évaluation par les pairs</p>
+    </div>
+  </header>
+
+  <!-- IDENTITÉ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">👤</div>
+      <span class="card-title">Identité de l'élève évalué</span>
+    </div>
+    <div class="identity-grid">
+      <div class="field">
+        <label>Nom</label>
+        <input type="text" id="nom" placeholder="Dupont">
+      </div>
+      <div class="field">
+        <label>Prénom</label>
+        <input type="text" id="prenom" placeholder="Lucie">
+      </div>
+      <div class="field">
+        <label>Évaluateur / Évaluatrice</label>
+        <input type="text" id="evaluateur" placeholder="Votre nom">
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTATION -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🏅</div>
+      <span class="card-title">Notation</span>
+    </div>
+    <div class="field">
+      <label>Répartition des points</label>
+      <div class="notation-row">
+        <input type="text" id="notation" placeholder="ex : 4/4 · AFL2 · B+ · 12/20…" style="flex:1;min-width:0;">
+        <span class="notation-badge" id="notation-preview">–</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFIL GÉNÉRAL -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">📊</div>
+      <span class="card-title">Profil Général</span>
+    </div>
+    <div class="section-label">Niveau global</div>
+    <div class="niveau-grid">
+      <button class="niveau-btn" onclick="selectNiveau(this)">N1</button>
+      <button class="niveau-btn" onclick="selectNiveau(this)">N2</button>
+      <button class="niveau-btn" onclick="selectNiveau(this)">N3</button>
+      <button class="niveau-btn" onclick="selectNiveau(this)">N4</button>
+    </div>
+    <div class="field">
+      <label>Commentaire sur le profil général</label>
+      <textarea placeholder="Décrivez le niveau global de l'élève, ses points forts généraux…"></textarea>
+    </div>
+  </div>
+
+  <!-- PROFIL SPÉCIFIQUE -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🎯</div>
+      <span class="card-title">Profil Spécifique</span>
+    </div>
+    <div class="section-label">Critères ciblés</div>
+    <div class="critere-list" id="critere-list">
+      <div class="critere-row">
+        <input type="text" class="critere-label" placeholder="Ex : Frappe revers, Déplacement filet…">
+        <input type="text" class="critere-note" placeholder="Note">
+        <button class="btn-remove" onclick="removeCritere(this)" title="Supprimer">✕</button>
+      </div>
+      <div class="critere-row">
+        <input type="text" class="critere-label" placeholder="Ex : Service long, Jeu en fond de court…">
+        <input type="text" class="critere-note" placeholder="Note">
+        <button class="btn-remove" onclick="removeCritere(this)" title="Supprimer">✕</button>
+      </div>
+    </div>
+    <button class="btn-add-critere" onclick="addCritere()">＋ Ajouter un critère</button>
+    <div class="field" style="margin-top:15px">
+      <label>Commentaire sur le profil spécifique</label>
+      <textarea placeholder="Observations détaillées sur les critères ciblés…"></textarea>
+    </div>
+  </div>
+
+  <!-- PROFIL TACTIQUE -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">♟️</div>
+      <span class="card-title">Profil Tactique</span>
+    </div>
+    <div class="section-label">Orientation de jeu dominante</div>
+    <div class="tactique-grid">
+      <div class="tactique-card" onclick="selectTactique(this)">
+        <div class="t-icon">⚔️</div>
+        <div class="t-label">Attaquant</div>
+      </div>
+      <div class="tactique-card" onclick="selectTactique(this)">
+        <div class="t-icon">🛡️</div>
+        <div class="t-label">Défenseur</div>
+      </div>
+      <div class="tactique-card" onclick="selectTactique(this)">
+        <div class="t-icon">🔄</div>
+        <div class="t-label">Remise</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Commentaire sur le profil tactique</label>
+      <textarea placeholder="Décrivez les choix tactiques, la prise de décision, la lecture du jeu…"></textarea>
+    </div>
+  </div>
+
+  <!-- BILAN -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">📝</div>
+      <span class="card-title">Bilan & Progrès</span>
+    </div>
+    <div class="field">
+      <label>Texte récapitulatif</label>
+      <textarea style="min-height:100px" placeholder="Résumez les progrès réalisés, les axes d'amélioration prioritaires et les points remarquables de la séquence…"></textarea>
+    </div>
+  </div>
+
+</div><!-- fin #fiche-content -->
+
+<!-- Boutons hors du PDF -->
+<div class="page">
+  <div class="footer-actions">
+    <button class="btn-reset" onclick="resetForm()">↺ Réinitialiser</button>
+    <button class="btn-pdf" id="btn-pdf" onclick="telechargerPDF()">⬇ Télécharger PDF</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  document.getElementById('notation').addEventListener('input', function() {
+    document.getElementById('notation-preview').textContent = this.value.trim() || '–';
+  });
+
+  function selectNiveau(btn) {
+    document.querySelectorAll('.niveau-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function selectTactique(card) {
+    document.querySelectorAll('.tactique-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+  }
+
+  function addCritere() {
+    const list = document.getElementById('critere-list');
+    const row = document.createElement('div');
+    row.className = 'critere-row';
+    row.innerHTML = `
+      <input type="text" class="critere-label" placeholder="Nouveau critère…">
+      <input type="text" class="critere-note" placeholder="Note">
+      <button class="btn-remove" onclick="removeCritere(this)" title="Supprimer">✕</button>
+    `;
+    list.appendChild(row);
+    row.querySelector('input').focus();
+  }
+
+  function removeCritere(btn) {
+    if (document.querySelectorAll('.critere-row').length <= 1) return;
+    btn.closest('.critere-row').remove();
+  }
+
+  function resetForm() {
+    if (!confirm('Réinitialiser tous les champs ?')) return;
+    document.querySelectorAll('#fiche-content input[type="text"], #fiche-content textarea').forEach(el => el.value = '');
+    document.querySelectorAll('.niveau-btn, .tactique-card').forEach(el => el.classList.remove('active'));
+    document.getElementById('notation-preview').textContent = '–';
+    document.getElementById('critere-list').innerHTML = `
+      <div class="critere-row">
+        <input type="text" class="critere-label" placeholder="Ex : Frappe revers, Déplacement filet…">
+        <input type="text" class="critere-note" placeholder="Note">
+        <button class="btn-remove" onclick="removeCritere(this)" title="Supprimer">✕</button>
+      </div>
+      <div class="critere-row">
+        <input type="text" class="critere-label" placeholder="Ex : Service long, Jeu en fond de court…">
+        <input type="text" class="critere-note" placeholder="Note">
+        <button class="btn-remove" onclick="removeCritere(this)" title="Supprimer">✕</button>
+      </div>
+    `;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function telechargerPDF() {
+    const btn = document.getElementById('btn-pdf');
+    btn.disabled = true;
+    btn.textContent = '⏳ Génération…';
+
+    const nom = document.getElementById('nom').value.trim();
+    const prenom = document.getElementById('prenom').value.trim();
+    const nomFichier = (nom || prenom)
+      ? `fiche_badminton_${prenom}_${nom}`.replace(/\s+/g, '_').replace(/[^a-z0-9_\-]/gi, '').toLowerCase()
+      : 'fiche_badminton';
+
+    const element = document.getElementById('fiche-content');
+
+    const opt = {
+      margin: [8, 8, 8, 8],
+      filename: nomFichier + '.pdf',
+      image: { type: 'jpeg', quality: 0.95 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        scrollX: 0,
+        scrollY: -window.scrollY,
+        windowWidth: document.documentElement.scrollWidth,
+      },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['avoid-all', 'css'] }
+    };
+
+    html2pdf().set(opt).from(element).save()
+      .then(() => showToast('✅ PDF téléchargé !'))
+      .catch(() => showToast('❌ Erreur lors de la génération'))
+      .finally(() => {
+        btn.disabled = false;
+        btn.innerHTML = '⬇ Télécharger PDF';
+      });
+  }
+</script>
+</body>
+</html>
